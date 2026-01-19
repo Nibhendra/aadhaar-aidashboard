@@ -1,0 +1,159 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Premium Palette Variables (for inline styles if needed) */
+  --primary: #2563eb;
+  --primary-dark: #1e40af;
+  --primary-light: #60a5fa;
+  --secondary: #f59e0b;
+  --accent: #ec4899;
+  --success: #10b981;
+  --danger: #ef4444;
+
+  --bg-gradient: linear-gradient(135deg, #f0f4ff 0%, #e2e8f0 100%);
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --text-light: #ffffff;
+
+  /* Glassmorphism Variables */
+  --glass-bg: rgba(255, 255, 255, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.4);
+  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+
+  --radius-lg: 20px;
+  --radius-md: 12px;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-gradient);
+  color: var(--text-main);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.5;
+}
+
+/* --- Components --- */
+
+@layer components {
+
+  /* Glass Utilities */
+  .glass {
+    @apply backdrop-blur-xl border border-white/40 shadow-lg rounded-[20px];
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shadow);
+  }
+
+  .glass-card {
+    @apply backdrop-blur-lg border border-white/60 shadow-sm rounded-xl transition-all duration-300;
+    background: rgba(255, 255, 255, 0.7);
+  }
+
+  .glass-card:hover {
+    @apply -translate-y-1 shadow-md border-blue-400;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center px-5 py-2.5 rounded-full font-semibold cursor-pointer transition-all duration-300 border-none no-underline gap-2 text-[0.9375rem];
+  }
+
+  .btn-primary {
+    @apply text-white shadow-md hover:-translate-y-0.5 hover:shadow-lg;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    box-shadow: 0 4px 14px 0 rgba(37, 99, 235, 0.39);
+  }
+
+  .btn-outline {
+    @apply bg-transparent border-2 border-primary text-primary hover:bg-primary hover:text-white;
+  }
+
+  .btn-ghost {
+    @apply bg-transparent text-gray-500 hover:bg-black/5 hover:text-gray-900;
+  }
+}
+
+/* --- Utilities --- */
+
+.text-gradient {
+  background: linear-gradient(to right, var(--primary), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 800;
+}
+
+/* Navbar padding to prevent overlap */
+.pt-navbar {
+  padding-top: 90px;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* Print Optimization */
+@media print {
+
+  /* Hide interactive elements */
+  .pt-navbar,
+  .btn,
+  button,
+  .no-print,
+  nav,
+  .file-upload-container {
+    display: none !important;
+  }
+
+  /* Reset layout for document flow */
+  body,
+  #root,
+  .container {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: white !important;
+    color: black !important;
+  }
+
+  /* Ensure cards look like document sections */
+  .glass,
+  .glass-card {
+    background: white !important;
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    margin-bottom: 20px;
+  }
+
+  /* Typography tweaks for print */
+  h1,
+  h2,
+  h3 {
+    color: #000 !important;
+  }
+
+  p,
+  span,
+  div {
+    color: #333 !important;
+  }
+}
