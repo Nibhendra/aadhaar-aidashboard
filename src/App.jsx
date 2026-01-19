@@ -6,31 +6,29 @@ import Dashboard from './pages/Dashboard';
 import Insights from './pages/Insights';
 import Prediction from './pages/Prediction';
 import Admin from './pages/Admin';
+import { db } from './db';
+import { useLiveQuery } from 'dexie-react-hooks';
 
 // Placeholder components for routes not yet implemented
 const DashboardPlaceholder = () => <div className="text-center py-10">Dashboard Page (Coming Soon)</div>;
 
 function App() {
-  const [enrolmentData, setEnrolmentData] = React.useState(() => {
-    try {
-      const saved = localStorage.getItem('aadhaar_data');
-      return saved ? JSON.parse(saved) : [];
-    } catch (e) {
-      console.error("Failed to load data:", e);
-      return [];
-    }
-  });
+  // IndexedDB Persistence using Dexie
+  // `useLiveQuery` automatically updates component when DB changes
+  const enrolmentData = useLiveQuery(() => db.enrolments.toArray()) || [];
 
-  React.useEffect(() => {
+  // Wrapper to replace old setEnrolmentData
+  const updateEnrolmentData = async (newData) => {
     try {
-      if (enrolmentData.length > 0) {
-        localStorage.setItem('aadhaar_data', JSON.stringify(enrolmentData));
+      await db.enrolments.clear();
+      if (newData.length > 0) {
+        // Bulk add is much faster for large CSVs
+        await db.enrolments.bulkAdd(newData);
       }
-    } catch (e) {
-      console.warn("Data too large for local storage, persistence disabled for this session.", e);
-      // Optional: notify user via UI, but for now just prevent crash
+    } catch (error) {
+      console.error("Database update failed:", error);
     }
-  }, [enrolmentData]);
+  };
 
   return (
     <Router>
@@ -42,7 +40,7 @@ function App() {
             element={
               <Dashboard
                 enrolmentData={enrolmentData}
-                setEnrolmentData={setEnrolmentData}
+                setEnrolmentData={updateEnrolmentData}
               />
             }
           />
