@@ -113,13 +113,13 @@ body {
 /* Print Optimization */
 @media print {
 
-  /* Hide interactive elements */
-  .pt-navbar,
+  /* Hide non-essential elements */
   .btn,
   button,
   .no-print,
   nav,
-  .file-upload-container {
+  .file-upload-container,
+  footer {
     display: none !important;
   }
 
@@ -132,6 +132,21 @@ body {
     padding: 0;
     background: white !important;
     color: black !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Ensure main content is visible and resets padding from navbar */
+  main,
+  .container,
+  .pt-navbar {
+    display: block !important;
+    /* Force visibility */
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+    padding-bottom: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
   }
 
   /* Ensure cards look like document sections */
@@ -142,18 +157,29 @@ body {
     box-shadow: none !important;
     break-inside: avoid;
     margin-bottom: 20px;
+    color: black !important;
+    backdrop-filter: none !important;
   }
 
-  /* Typography tweaks for print */
+  /* Force Text Colors */
   h1,
   h2,
-  h3 {
-    color: #000 !important;
-  }
-
+  h3,
+  h4,
+  h5,
+  h6,
   p,
   span,
-  div {
-    color: #333 !important;
+  div,
+  li,
+  a {
+    color: #000 !important;
+    text-shadow: none !important;
+  }
+
+  /* Remove any white text explicitly */
+  .text-white,
+  .text-light {
+    color: #000 !important;
   }
 }

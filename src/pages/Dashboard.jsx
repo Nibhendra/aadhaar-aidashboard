@@ -300,7 +300,22 @@ const Dashboard = ({ enrolmentData, setEnrolmentData }) => {
                         <div className="flex justify-between items-center mt-8 pt-8 border-t border-gray-200">
                             <span className="text-sm text-text-muted">Last updated: Just now</span>
                             <button
-                                onClick={() => { if (window.confirm('Clear current dataset?')) setEnrolmentData([]); }}
+                                onClick={async () => {
+                                    if (window.confirm('Clear current dataset?')) {
+                                        try {
+                                            if (typeof setEnrolmentData === 'function') {
+                                                await setEnrolmentData([]);
+                                                // alert("Dashboard reset successfully.");
+                                            } else {
+                                                // Fallback for demo mode
+                                                window.location.reload();
+                                            }
+                                        } catch (e) {
+                                            console.error("Reset failed", e);
+                                            alert("Error resetting dashboard: " + e.message);
+                                        }
+                                    }
+                                }}
                                 className="btn text-danger hover:bg-red-50 px-6"
                             >
                                 <Trash2 size={18} /> Reset Dashboard

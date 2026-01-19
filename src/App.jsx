@@ -7,26 +7,46 @@ import Insights from './pages/Insights';
 import Prediction from './pages/Prediction';
 import Admin from './pages/Admin';
 import { db } from './db';
-import { useLiveQuery } from 'dexie-react-hooks';
+
 
 // Placeholder components for routes not yet implemented
 const DashboardPlaceholder = () => <div className="text-center py-10">Dashboard Page (Coming Soon)</div>;
 
 function App() {
-  // IndexedDB Persistence using Dexie
-  // `useLiveQuery` automatically updates component when DB changes
-  const enrolmentData = useLiveQuery(() => db.enrolments.toArray()) || [];
+  // Hybrid Persistance: Instant UI (State) + Reliable Backup (DB)
+  const [enrolmentData, setEnrolmentData] = React.useState([]);
 
-  // Wrapper to replace old setEnrolmentData
-  const updateEnrolmentData = async (newData) => {
-    try {
-      await db.enrolments.clear();
-      if (newData.length > 0) {
-        // Bulk add is much faster for large CSVs
-        await db.enrolments.bulkAdd(newData);
+  // Load from DB on startup - DISABLED per user request (Fresh start on refresh)
+  /*
+  React.useEffect(() => {
+    db.enrolments.toArray().then(data => {
+      if (data && data.length > 0) {
+        setEnrolmentData(data);
       }
-    } catch (error) {
-      console.error("Database update failed:", error);
+    });
+  }, []);
+  */
+
+  // Hybrid Updater
+  const updateEnrolmentData = async (newData) => {
+    // 1. Instant UI Update (Zero Latency)
+    setEnrolmentData(newData || []);
+
+    // 2. Background Persistence (Don't make the user wait)
+    if (Array.isArray(newData)) {
+      try {
+        await db.enrolments.clear();
+        if (newData.length > 0) {
+          // We still chunk to keep the background thread happy, but UI is already done
+          const CHUNK_SIZE = 5000;
+          for (let i = 0; i < newData.length; i += CHUNK_SIZE) {
+            const chunk = newData.slice(i, i + CHUNK_SIZE);
+            await db.enrolments.bulkAdd(chunk);
+          }
+        }
+      } catch (e) {
+        console.error("Background sync failed", e);
+      }
     }
   };
 
